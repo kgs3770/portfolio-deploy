@@ -1,0 +1,77 @@
+# Oracle Cloud 무료 서버(ARM) 공개 배포용 compose
+# 사용법은 README.md 참고. 비밀값은 같은 폴더의 .env 에서 읽습니다.
+# 저장소는 setup.sh 가 ./repos/ 아래에 클론합니다.
+
+services:
+  lawradar:
+    build:
+      context: ./repos/Django_lawRadar
+      dockerfile: Dockerfile.oracle
+    container_name: lawradar
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SETTINGS_MODULE: lawRadar.settings_prod
+      # 운영용 새 SECRET_KEY (공개 저장소에 박힌 기존 키를 쓰지 않음)
+      SECRET_KEY: ${LAWRADAR_SECRET_KEY:?LAWRADAR_SECRET_KEY 를 .env 에 설정하세요}
+      DEBUG: ${LAWRADAR_DEBUG:-False}
+      # 쉼표로 구분. 예: 123.45.67.89,example.com
+      ALLOWED_HOSTS: ${LAWRADAR_ALLOWED_HOSTS:?LAWRADAR_ALLOWED_HOSTS 를 .env 에 설정하세요}
+      CSRF_TRUSTED_ORIGINS: ${LAWRADAR_CSRF_TRUSTED_ORIGINS:-}
+      LAWRADAR_DB_PATH: /data/db.sqlite3
+      # 소셜 로그인 키 (없으면 비워 둬도 서버는 뜹니다. 해당 로그인만 동작하지 않음)
+      SOCIAL_AUTH_KAKAO_KEY: ${SOCIAL_AUTH_KAKAO_KEY:-}
+      SOCIAL_AUTH_GOOGLE_OAUTH2_KEY: ${SOCIAL_AUTH_GOOGLE_OAUTH2_KEY:-}
+      SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET: ${SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET:-}
+      SOCIAL_AUTH_NAVER_KEY: ${SOCIAL_AUTH_NAVER_KEY:-}
+      SOCIAL_AUTH_NAVER_SECRET: ${SOCIAL_AUTH_NAVER_SECRET:-}
+    volumes:
+      - lawradar-data:/data
+
+  finance:
+    build:
+      context: ./repos/fastapi-finance-tracker
+    container_name: finance-tracker
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    environment:
+      SECRET_KEY: ${FINANCE_SECRET_KEY:?FINANCE_SECRET_KEY 를 .env 에 설정하세요}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${FINANCE_ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      DATABASE_URL: sqlite:////data/finance.db
+    volumes:
+      - finance-data:/data
+
+  k-vibe-pulse:
+    build:
+      context: ./repos/k-vibe-pulse
+    container_name: k-vibe-pulse
+    restart: unless-stopped
+    ports:
+      - "8002:8000"
+    environment:
+      INGEST_API_KEY: ${K_VIBE_INGEST_API_KEY:?K_VIBE_INGEST_API_KEY 를 .env 에 설정하세요}
+      DATABASE_URL: sqlite:////data/k_vibe_pulse.db
+    volumes:
+      - k-vibe-data:/data
+
+  meeting:
+    build:
+      context: ./repos/meeting-action-tracker
+    container_name: meeting-tracker
+    restart: unless-stopped
+    ports:
+      - "8003:8000"
+    environment:
+      SECRET_KEY: ${MEETING_SECRET_KEY:?MEETING_SECRET_KEY 를 .env 에 설정하세요}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${MEETING_ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      DATABASE_URL: sqlite:////data/meeting_action_tracker.db
+    volumes:
+      - meeting-data:/data
+
+volumes:
+  lawradar-data:
+  finance-data:
+  k-vibe-data:
+  meeting-data:

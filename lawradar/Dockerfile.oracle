@@ -1,0 +1,22 @@
+# lawRadar 운영 배포용 Dockerfile
+# setup.sh 가 이 파일을 클론한 Django_lawRadar 저장소 루트에 복사합니다.
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    DJANGO_SETTINGS_MODULE=lawRadar.settings_prod
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt gunicorn whitenoise
+
+COPY . .
+
+# 운영 설정 모듈과 엔트리포인트는 setup.sh 가 저장소 안에 복사해 둡니다.
+RUN chmod +x /app/entrypoint.oracle.sh \
+    && mkdir -p /data /app/staticfiles
+
+EXPOSE 8000
+
+ENTRYPOINT ["/app/entrypoint.oracle.sh"]
