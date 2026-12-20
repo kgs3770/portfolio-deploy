@@ -9,6 +9,12 @@
 | K-Vibe Pulse (FastAPI) | 8002 | `http://서버IP:8002` |
 | 회의 액션아이템 추적기 (FastAPI) | 8003 | `http://서버IP:8003/docs` |
 
+## 배포 구성 아키텍처
+
+![portfolio-deploy Oracle Cloud 4-서비스 배포 구성도](docs/portfolio_deploy_arch.png)
+
+*Oracle Cloud 무료 서버 한 대에 4개 서비스를 배포하는 구성 — 보안 목록·iptables·Docker Compose, setup.sh 실행 순서, .env 자동 생성, 헬스체크*
+
 ## 1단계. Oracle Cloud 가입 (직접 해야 함)
 
 1. https://www.oracle.com/cloud/free/ 에서 무료 계정을 만듭니다.
